@@ -51,3 +51,4 @@
 - **Frontend not starting**: Check if port 3000 is available
 - **Jira API errors**: Verify your credentials in `.env` file
 - **CORS issues**: Make sure backend is running on port 5000
+

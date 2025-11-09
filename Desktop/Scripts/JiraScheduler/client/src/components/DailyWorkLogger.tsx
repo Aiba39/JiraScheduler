@@ -327,16 +327,6 @@ const DailyWorkLogger: React.FC = () => {
         return;
       }
       
-      // Calculate how many days until Friday OR today (whichever comes first)
-      const daysUntilFriday = startDayOfWeek === 0 ? 0 : (5 - startDayOfWeek + 1);
-      
-      // Calculate how many days until today
-      const timeDiff = today.getTime() - startDate.getTime();
-      const daysUntilToday = Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1; // +1 to include start date
-      
-      // Use the minimum of the two
-      const workDays = Math.min(daysUntilFriday, daysUntilToday);
-      
       // If starting on weekend, show error
       if (startDayOfWeek === 0 || startDayOfWeek === 6) {
         setError('Selected date is a weekend. Please select a weekday (Monday-Friday).');
@@ -344,13 +334,28 @@ const DailyWorkLogger: React.FC = () => {
         return;
       }
       
+      // Calculate how many days until Friday (inclusive)
+      const daysUntilFriday = 5 - startDayOfWeek + 1; // +1 to include the start day
+      
+      // Calculate how many days until today (inclusive)
+      const timeDiff = today.getTime() - startDate.getTime();
+      const daysUntilToday = Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1; // +1 to include start date
+      
+      // Use the minimum of the two
+      const workDays = Math.min(daysUntilFriday, daysUntilToday);
+      
       const weekDates = [];
       
       // Generate working days from selected date until Friday OR today
       for (let i = 0; i < workDays; i++) {
-        const currentDate = new Date(startDate);
-        currentDate.setDate(startDate.getDate() + i);
-        weekDates.push(currentDate.toISOString().split('T')[0]);
+        // Use a more reliable date calculation method
+        const currentDate = new Date(startDate.getTime() + (i * 24 * 60 * 60 * 1000));
+        // Use local date string to avoid timezone issues
+        const year = currentDate.getFullYear();
+        const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+        const day = String(currentDate.getDate()).padStart(2, '0');
+        const dateString = `${year}-${month}-${day}`;
+        weekDates.push(dateString);
       }
       
       // Distribute tasks across remaining work days with dynamic time allocation
@@ -445,7 +450,7 @@ const DailyWorkLogger: React.FC = () => {
       
       setSuccess(
         `Work logged successfully to PMDE-24 for the week! ` +
-        `Tasks distributed across ${weekDates.length} days from ${weekDates[0]} to ${weekDates[4]}`
+        `Tasks distributed across ${weekDates.length} days from ${weekDates[0]} to ${weekDates[weekDates.length - 1]}`
       );
       
       // Clear all entries after successful save
